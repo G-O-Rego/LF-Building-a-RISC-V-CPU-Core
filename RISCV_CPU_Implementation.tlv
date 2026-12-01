@@ -44,6 +44,7 @@
    
    
    // YOUR CODE HERE
+   `BOGUS_USE($rd $rd_valid $rs1 $rs1_valid $funct3 $rs2 $rs2_valid $imm_valid $opcode $imm)
    
    $pc[31:0] = >>1$next_pc[31:0];
    $next_pc[31:0] = $reset ? 16'h0 : {16'h0, ($pc[31:0] + 16'h1)};
@@ -58,6 +59,24 @@
    $is_b_instr = $instr[6:2] == 5'b11000;
    $is_s_instr = $instr[6:2] == 5'b0100x;
    $is_j_instr = $instr[6:2] == 5'b11011;
+   
+   $rd[4:0] = $instr[11:7];
+   $rs1[4:0] = $instr[19:15];
+   $rs2[4:0] = $instr[24:20];
+   $funct3[3:0] = $instr[14:12];
+   $opcode[6:0] = $instr[6:0];
+   
+   $imm[31:0] = $is_i_instr ? {  {20{$instr[31]}},  $instr[31:20]  } :
+                $is_s_instr ? {  $instr[4:0],  {20{$instr[31]}},  $instr[31:25]  } :
+                $is_b_instr ? {  $instr[0],  $instr[4:1],  {20{$instr[31]}},  $instr[30:25],  $instr[31]  } :
+                $is_u_instr ? {  {12{$instr[31]}},  $instr[31:12]  } :
+                $is_j_instr ? {  {12{$instr[31]}},  $instr[19:12],  $instr[20],  $instr[30:21],  $instr[31]  } :
+                              32'b0;  // Default
+   
+   $rd_valid = $is_r_instr || $is_i_instr || $is_u_instr || $is_j_instr;
+   $rs1_valid = $is_r_instr || $is_i_instr || $is_s_instr || $is_b_instr;
+   $rs2_valid = $is_r_instr || $is_s_instr || $is_b_instr;
+   $imm_valid = $is_i_instr || $is_s_instr || $is_b_instr || $is_u_instr || $is_j_instr;
    
    // Assert these to end simulation (before Makerchip cycle limit).
    *passed = 1'b0;
