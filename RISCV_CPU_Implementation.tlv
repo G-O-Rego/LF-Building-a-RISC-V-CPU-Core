@@ -44,7 +44,7 @@
    
    
    // YOUR CODE HERE
-   `BOGUS_USE($rd $rd_valid $rs1 $rs1_valid $funct3 $rs2 $rs2_valid $imm_valid $opcode $imm $dec_bits)
+   `BOGUS_USE($rd $rd_valid $rs1 $rs1_valid $funct3 $rs2 $rs2_valid $imm_valid $opcode $imm $dec_bits $is_bne $is_bltu $is_blt $is_bgeu $is_bge $is_beq $is_addi $is_add)
    
    $pc[31:0] = >>1$next_pc[31:0];
    $next_pc[31:0] = $reset ? 16'h0 : {16'h0, ($pc[31:0] + 16'h1)};
@@ -82,6 +82,12 @@
    
    $is_beq = $dec_bits ==? 11'bx_000_1100011;
    $is_bne = $dec_bits ==? 11'bx_001_1100011;
+   $is_blt = $dec_bits ==? 11'bx_100_1100011;
+   $is_bge = $dec_bits ==? 11'bx_101_1100011;
+   $is_bltu = $dec_bits ==? 11'bx_110_1100011;
+   $is_bgeu = $dec_bits ==? 11'bx_111_1100011;
+   $is_addi = $dec_bits ==? 11'bx_000_0010011;
+   $is_add = $dec_bits ==? 11'b0_000_0110011;
    
    
    // Assert these to end simulation (before Makerchip cycle limit).
