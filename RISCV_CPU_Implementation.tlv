@@ -45,10 +45,12 @@
    
    
    // YOUR CODE HERE
-   `BOGUS_USE($rd $rd_valid $rs1 $rs1_valid $funct3 $rs2 $rs2_valid $imm_valid $opcode $imm $dec_bits $is_bne $is_bltu $is_blt $is_bgeu $is_bge $is_beq $is_addi $is_add $rf1_wr_en $taken_br)
+   `BOGUS_USE($rd $rd_valid $rs1 $rs1_valid $funct3 $rs2 $rs2_valid $imm_valid $opcode $imm $dec_bits $is_bne $is_bltu $is_blt $is_bgeu $is_bge $is_beq $is_addi $is_add $taken_br $br_tgt_pc)
    
    $pc[31:0] = >>1$next_pc[31:0];
-   $next_pc[31:0] = $reset ? 16'h0 : {16'h0, ($pc[31:0] + 16'h1)};
+   $next_pc[31:0] = $reset ? 16'h0 :
+                    $taken_br ? $br_tgt_pc :
+                    $pc + 32'd4;
    
    `READONLY_MEM($pc, $$instr[31:0])
    
@@ -94,7 +96,7 @@
                    $is_add ? $src1_value + $src2_value :
                    32'b0;
    
-   $rf1_wr_en = $rd_valid && ($rd != 5'b0); //deasserts the register file write enable input if the destination register is 0
+   $rf_wr_en = $rd_valid && ($rd != 5'b0); //deasserts the register file write enable input if the destination register is 0
    
    $taken_br = $is_beq ? ($src1_value == $src2_value) :
                $is_bne ? ($src1_value != $src2_value) :
@@ -104,14 +106,16 @@
                $is_bgeu ? ($src1_value >= $src2_value) :
                32'b0;
    
+   $br_tgt_pc[31:0] = $pc + $imm;
    
    // Assert these to end simulation (before Makerchip cycle limit).
-   *passed = 1'b0;
+   //*passed = 1'b0;
+   m4+tb()
    *failed = *cyc_cnt > M4_MAX_CYC;
    
    //	m4+rf(32, 32, $reset, $wr_en, $wr_index[4:0], $wr_data[31:0], $rs1_valid, $rs1, $src1_value, $rs2_valid, $rs2, $src2_value)
    //m4+rf(32, 32, $reset, $rd_valid, $rd, $result, $rs1_valid, $rs1, $src1_value, $rs2_valid, $rs2, $src2_value)
-   m4+rf(32, 32, $reset, $rf1_wr_en, $rd, $result, $rs1_valid, $rs1, $src1_value, $rs2_valid, $rs2, $src2_value)
+   m4+rf(32, 32, $reset, $rf_wr_en, $rd, $result, $rs1_valid, $rs1, $src1_value, $rs2_valid, $rs2, $src2_value)
    //m4+dmem(32, 32, $reset, $addr[4:0], $wr_en, $wr_data[31:0], $rd_en, $rd_data)
    m4+cpu_viz()
 \SV
