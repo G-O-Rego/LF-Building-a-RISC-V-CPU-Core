@@ -45,7 +45,7 @@
    
    
    // YOUR CODE HERE
-   `BOGUS_USE($rd $rd_valid $rs1 $rs1_valid $funct3 $rs2 $rs2_valid $imm_valid $opcode $imm $dec_bits $is_bne $is_bltu $is_blt $is_bgeu $is_bge $is_beq $is_addi $is_add)
+   `BOGUS_USE($rd $rd_valid $rs1 $rs1_valid $funct3 $rs2 $rs2_valid $imm_valid $opcode $imm $dec_bits $is_bne $is_bltu $is_blt $is_bgeu $is_bge $is_beq $is_addi $is_add $rf1_wr_en $taken_br)
    
    $pc[31:0] = >>1$next_pc[31:0];
    $next_pc[31:0] = $reset ? 16'h0 : {16'h0, ($pc[31:0] + 16'h1)};
@@ -95,6 +95,15 @@
                    32'b0;
    
    $rf1_wr_en = $rd_valid && ($rd != 5'b0); //deasserts the register file write enable input if the destination register is 0
+   
+   $taken_br = $is_beq ? ($src1_value == $src2_value) :
+               $is_bne ? ($src1_value != $src2_value) :
+               $is_blt ? (($src1_value < $src2_value) ^ ($src1_value[31] != $src2_value[31])) :
+               $is_bge ? (($src1_value >= $src2_value) ^ ($src1_value[31] != $src2_value[31])) :
+               $is_bltu ? ($src1_value < $src2_value) :
+               $is_bgeu ? ($src1_value >= $src2_value) :
+               32'b0;
+   
    
    // Assert these to end simulation (before Makerchip cycle limit).
    *passed = 1'b0;
