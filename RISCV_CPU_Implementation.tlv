@@ -44,7 +44,7 @@
    $reset = *reset;
    
    
-   // YOUR CODE HERE
+   // YOUR CODE HERE  
    `BOGUS_USE($rd $rd_valid $rs1 $rs1_valid $funct3 $rs2 $rs2_valid $imm_valid $opcode $imm $dec_bits $is_bne $is_bltu $is_blt $is_bgeu $is_bge $is_beq $is_addi $is_add $taken_br $br_tgt_pc)
    
    $pc[31:0] = >>1$next_pc[31:0];
@@ -91,6 +91,28 @@
    $is_bgeu = $dec_bits ==? 11'bx_111_1100011;
    $is_addi = $dec_bits ==? 11'bx_000_0010011;
    $is_add = $dec_bits ==? 11'b0_000_0110011;
+   $is_lui = $dec_bits ==? 11'bx_xxx_0110111;
+   $is_auipc = $dec_bits ==? 11'bx_xxx_0010111;
+   $is_jal = $dec_bits ==? 11'bx_xxx_1101111;
+   $is_jalb = $dec_bits ==? 11'bx_000_1100111;
+   $is_slti = $dec_bits ==? 11'bx_010_0010011;
+   $is_sltiu = $dec_bits ==? 11'bx_011_0010011;
+   $is_xori = $dec_bits ==? 11'bx_100_0010011;
+   $is_ori = $dec_bits ==? 11'bx_110_0010011;
+   $is_andi = $dec_bits ==? 11'bx_111_0010011;
+   $is_slli = $dec_bits ==? 11'b0_001_0010011;
+   $is_srli = $dec_bits ==? 11'b0_101_0010011;
+   $is_srai = $dec_bits ==? 11'b1_101_0010011;
+   $is_sub = $dec_bits ==? 11'b1_000_0110011;
+   $is_sll = $dec_bits ==? 11'b0_001_0110011;
+   $is_slt = $dec_bits ==? 11'b0_010_0110011;
+   $is_sltu = $dec_bits ==? 11'b0_011_0110011;
+   $is_xor = $dec_bits ==? 11'b0_100_0110011;
+   $is_srl = $dec_bits ==? 11'b0_101_0110011;
+   $is_sra = $dec_bits ==? 11'b1_101_0110011;
+   $is_or = $dec_bits ==? 11'b0_110_0110011;
+   $is_and = $dec_bits ==? 11'b0_111_0110011;
+   
    
    $result[31:0] = $is_addi ? $src1_value + $imm :
                    $is_add ? $src1_value + $src2_value :
@@ -118,5 +140,6 @@
    m4+rf(32, 32, $reset, $rf_wr_en, $rd, $result, $rs1_valid, $rs1, $src1_value, $rs2_valid, $rs2, $src2_value)
    //m4+dmem(32, 32, $reset, $addr[4:0], $wr_en, $wr_data[31:0], $rd_en, $rd_data)
    m4+cpu_viz()
+   m4_test_prog()
 \SV
    endmodule
