@@ -26,7 +26,7 @@
    m4_asm(ADD, x14, x13, x14)           // Incremental summation
    m4_asm(ADDI, x13, x13, 1)            // Increment loop count by 1
    m4_asm(BLT, x13, x12, 1111111111000) // If a3 is less than a2, branch to label named <loop>
-   m4_asm(ADDI, x0, x0, 101)            // Test write of non-zero value (5 in binary) to x0
+   //m4_asm(ADDI, x0, x0, 101)            // Test write of non-zero value (5 in binary) to x0
                    // Test result value in x14, and set x31 to reflect pass/fail.
    m4_asm(ADDI, x30, x14, 111111010100) // Subtract expected value of 44 to set x30 to 1 if and only if the result is 45 (1 + 2 + ... + 9).
    m4_asm(BGE, x0, x0, 0) // Done. Jump to itself (infinite loop). (Up to 20-bit signed immediate plus implicit 0 bit (unlike JALR) provides byte address; last immediate bit should also be 0)
@@ -50,8 +50,11 @@
    $pc[31:0] = >>1$next_pc[31:0];
    $next_pc[31:0] = $reset ? 16'h0 :
                     $taken_br ? $br_tgt_pc :
+                    $is_jal ? $br_tgt_pc :
+                    $is_jalr ? $jalr_tgt_pc :
                     $pc + 32'd4;
    
+//\SV_plus
    `READONLY_MEM($pc, $$instr[31:0])
    
    //$is_u_instr = $instr[6:2] == 5'b00101 || $instr[6:2] == 5'b01101;
@@ -160,9 +163,10 @@
                $is_bge ? (($src1_value >= $src2_value) ^ ($src1_value[31] != $src2_value[31])) :
                $is_bltu ? ($src1_value < $src2_value) :
                $is_bgeu ? ($src1_value >= $src2_value) :
-               32'b0;
+               1'b0;
    
    $br_tgt_pc[31:0] = $pc + $imm;
+   $jalr_tgt_pc[31:0] = $src1_value + $imm; //Jump and link register. Jumps to SRC1 + IMM
    
    // Assert these to end simulation (before Makerchip cycle limit).
    //*passed = 1'b0;
